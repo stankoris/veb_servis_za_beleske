@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import authRouter from './routes/auth.ts';
+import notesRouter from './routes/notes.ts';
 
 const allowedOrigin = process.env.ALLOWED_ORIGIN;
 if (!allowedOrigin) {
@@ -65,6 +66,7 @@ app.use(
 app.use(express.json({ limit: '10kb' }));
 app.use(cookieParser());
 app.use('/api/auth', authRouter);
+app.use('/api/notes', notesRouter);
 app.use(express.static('public'));
 
 app.get('/api/health', (_req, res) => {
@@ -75,8 +77,16 @@ app.use((_req, res) => {
   res.status(404).json({ error: 'Nije pronađeno' });
 });
 
-// Klijent nikad ne dobija detalje greške (putanje, SQL, stack trace)
-app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+app.use((err: Error & { type?: string }, _req: Request, res: Response, _next: NextFunction) => {
+  if (err.type === 'entity.parse.failed') {
+    res.status(400).json({ error: 'Telo zahteva nije ispravan JSON' });
+    return;
+  }
+  if (err.type === 'entity.too.large') {
+    res.status(413).json({ error: 'Telo zahteva je preveliko' });
+    return;
+  }
+  // Klijent nikad ne dobija detalje greške (putanje, SQL, stack trace)
   console.error('Greška na serveru:', err.message);
   res.status(500).json({ error: 'Greška na serveru' });
 });

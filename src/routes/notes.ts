@@ -1,0 +1,86 @@
+import { Router } from 'express';
+import type { NextFunction, Request, Response } from 'express';
+import db from '../db.ts';
+import { requireAuth } from '../requireAuth.ts';
+import { handleValidation, noteIdRule, noteRules } from '../validation.ts';
+
+type NoteRow = {
+  id: number;
+  title: string;
+  body: string;
+  created_at: string;
+  updated_at: string;
+};
+
+const router = Router();
+
+// Sve rute u ovom fajlu zahtevaju prijavljenog korisnika
+router.use(requireAuth);
+
+// Jedino mesto gde se čita pojedinačna beleška; uslov user_id = ? znači da tuđa beleška za server ne postoji
+function findOwnNote(noteId: number, userId: number): NoteRow | undefined {
+  return db
+    .prepare(
+      'SELECT id, title, body, created_at, updated_at FROM notes WHERE id = ? AND user_id = ?',
+    )
+    .get(noteId, userId) as NoteRow | undefined;
+}
+
+// PROVERA VLASNIŠTVA: tuđa i nepostojeća beleška daju isti odgovor (404), pa se ne otkriva da ID postoji
+function ownNote(req: Request, res: Response, next: NextFunction): void {
+  const note = findOwnNote(Number(req.params.id), res.locals.userId as number);
+  if (!note) {
+    res.status(404).json({ error: 'Beleška nije pronađena' });
+    return;
+  }
+  res.locals.note = note;
+  next();
+}
+
+router.get('/', (_req: Request, res: Response) => {
+  const notes = db
+    .prepare(
+      'SELECT id, title, created_at, updated_at FROM notes WHERE user_id = ? ORDER BY updated_at DESC, id DESC',
+    )
+    .all(res.locals.userId as number);
+  res.json(notes);
+});
+
+router.post('/', noteRules, handleValidation, (req: Request, res: Response) => {
+  // Iz tela zahteva uzimamo samo naslov i tekst; vlasnik je uvek korisnik iz tokena
+  const { title, body } = req.body as { title: string; body: string };
+  const userId = res.locals.userId as number;
+
+  const result = db
+    .prepare('INSERT INTO notes (user_id, title, body) VALUES (?, ?, ?)')
+    .run(userId, title, body);
+
+  res.status(201).json(findOwnNote(Number(result.lastInsertRowid), userId));
+});
+
+router.get('/:id', noteIdRule, handleValidation, ownNote, (_req: Request, res: Response) => {
+  res.json(res.locals.note);
+});
+
+router.put('/:id', noteIdRule, noteRules, handleValidation, ownNote, (req: Request, res: Response) => {
+  const { title, body } = req.body as { title: string; body: string };
+  const userId = res.locals.userId as number;
+  const noteId = Number(req.params.id);
+
+  // user_id u WHERE uslovu je druga linija odbrane, uz ownNote
+  db.prepare(
+    'UPDATE notes SET title = ?, body = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ?',
+  ).run(title, body, noteId, userId);
+
+  res.json(findOwnNote(noteId, userId));
+});
+
+router.delete('/:id', noteIdRule, handleValidation, ownNote, (req: Request, res: Response) => {
+  db.prepare('DELETE FROM notes WHERE id = ? AND user_id = ?').run(
+    Number(req.params.id),
+    res.locals.userId as number,
+  );
+  res.status(204).end();
+});
+
+export default router;

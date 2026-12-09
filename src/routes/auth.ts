@@ -4,6 +4,7 @@ import bcrypt from 'bcrypt';
 import db from '../db.ts';
 import { handleValidation, loginRules, registerRules } from '../validation.ts';
 import { requireAuth } from '../requireAuth.ts';
+import { loginLimiter } from '../rateLimit.ts';
 import {
   REFRESH_TOKEN_TTL_MS,
   createAccessToken,
@@ -53,7 +54,7 @@ router.post('/register', registerRules, handleValidation, async (req: Request, r
   }
 });
 
-router.post('/login', loginRules, handleValidation, async (req: Request, res: Response) => {
+router.post('/login', loginLimiter, loginRules, handleValidation, async (req: Request, res: Response) => {
   const { email, password } = req.body as { email: string; password: string };
 
   const user = db
