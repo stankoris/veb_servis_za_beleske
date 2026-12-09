@@ -29,3 +29,14 @@ export const registerRules = [
     .custom((value: string) => Buffer.byteLength(value, 'utf8') <= 72)
     .withMessage('Lozinka može imati najviše 72 bajta'),
 ];
+
+export const loginRules = [
+  body('email')
+    .isString().withMessage('Email mora biti tekst').bail()
+    .trim()
+    .toLowerCase()
+    .isEmail().withMessage('Email nije u ispravnom formatu'),
+  body('password')
+    .isString().withMessage('Lozinka mora biti tekst').bail()
+    .notEmpty().withMessage('Lozinka je obavezna'),
+];
