@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lične beleške</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <h1>Lične beleške</h1>
+    <p id="message" role="alert" hidden></p>
+
+    <section id="auth-view" hidden>
+      <div class="columns">
+        <form id="login-form" method="post" action="/api/auth/login">
+          <h2>Prijava</h2>
+          <label>Email
+            <input type="email" name="email" required maxlength="254" autocomplete="username">
+          </label>
+          <label>Lozinka
+            <input type="password" name="password" required autocomplete="current-password">
+          </label>
+          <button type="submit">Prijavi se</button>
+        </form>
+
+        <form id="register-form" method="post" action="/api/auth/register">
+          <h2>Registracija</h2>
+          <label>Email
+            <input type="email" name="email" required maxlength="254" autocomplete="username">
+          </label>
+          <label>Lozinka (najmanje 8 karaktera)
+            <input type="password" name="password" required minlength="8" autocomplete="new-password">
+          </label>
+          <button type="submit">Napravi nalog</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="notes-view" hidden>
+      <div class="bar">
+        <span>Prijavljeni ste kao <strong id="user-email"></strong></span>
+        <button type="button" id="logout-button">Odjava</button>
+      </div>
+
+      <form id="note-form" method="post" action="/api/notes">
+        <h2>Nova beleška</h2>
+        <label>Naslov
+          <input type="text" name="title" required maxlength="100">
+        </label>
+        <label>Tekst
+          <textarea name="body" required maxlength="2000" rows="5"></textarea>
+        </label>
+        <button type="submit">Sačuvaj</button>
+      </form>
+
+      <section>
+        <h2>Moje beleške</h2>
+        <div id="note-list"></div>
+      </section>
+
+      <section id="detail-section" hidden>
+        <h2>Izabrana beleška</h2>
+        <div id="note-detail"></div>
+
+        <form id="edit-form" method="post" action="/api/notes" hidden>
+          <h3>Izmena beleške</h3>
+          <label>Naslov
+            <input type="text" name="title" required maxlength="100">
+          </label>
+          <label>Tekst
+            <textarea name="body" required maxlength="2000" rows="5"></textarea>
+          </label>
+          <button type="submit">Sačuvaj izmene</button>
+          <button type="button" id="cancel-edit">Otkaži</button>
+        </form>
+      </section>
+    </section>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

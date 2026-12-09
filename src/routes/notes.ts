@@ -3,6 +3,7 @@ import type { NextFunction, Request, Response } from 'express';
 import db from '../db.ts';
 import { requireAuth } from '../requireAuth.ts';
 import { handleValidation, noteIdRule, noteRules } from '../validation.ts';
+import { escapeHtml } from '../html.ts';
 
 type NoteRow = {
   id: number;
@@ -12,10 +13,48 @@ type NoteRow = {
   updated_at: string;
 };
 
+type NoteListRow = { id: number; title: string; created_at: string };
+
 const router = Router();
 
 // Sve rute u ovom fajlu zahtevaju prijavljenog korisnika
 router.use(requireAuth);
+
+router.get('/html', (_req: Request, res: Response) => {
+  const notes = db
+    .prepare(
+      'SELECT id, title, created_at FROM notes WHERE user_id = ? ORDER BY updated_at DESC, id DESC',
+    )
+    .all(res.locals.userId as number) as NoteListRow[];
+
+  if (notes.length === 0) {
+    res.type('html').send('<p class="empty">Nemate nijednu belešku.</p>');
+    return;
+  }
+
+  // Svaki podatak koji potiče od korisnika prolazi kroz escapeHtml pre slanja klijentu
+  const items = notes.map(
+    (n) =>
+      `<li><button type="button" class="note-open" data-id="${escapeHtml(String(n.id))}">${escapeHtml(n.title)}</button>` +
+      `<span class="meta">${escapeHtml(n.created_at)}</span></li>`,
+  );
+  res.type('html').send(`<ul class="note-items">${items.join('')}</ul>`);
+});
+
+router.get('/:id/html', noteIdRule, handleValidation, ownNote, (_req: Request, res: Response) => {
+  const note = res.locals.note as NoteRow;
+  const id = escapeHtml(String(note.id));
+
+  res.type('html').send(
+    '<article>' +
+      `<h3>${escapeHtml(note.title)}</h3>` +
+      `<p class="note-body">${escapeHtml(note.body)}</p>` +
+      `<p class="meta">Napravljena: ${escapeHtml(note.created_at)} · Izmenjena: ${escapeHtml(note.updated_at)}</p>` +
+      `<div class="actions"><button type="button" data-action="edit" data-id="${id}">Izmeni</button> ` +
+      `<button type="button" class="danger" data-action="delete" data-id="${id}">Obriši</button></div>` +
+      '</article>',
+  );
+});
 
 // Jedino mesto gde se čita pojedinačna beleška; uslov user_id = ? znači da tuđa beleška za server ne postoji
 function findOwnNote(noteId: number, userId: number): NoteRow | undefined {
