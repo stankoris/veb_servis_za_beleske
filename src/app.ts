@@ -3,6 +3,7 @@ import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import authRouter from './routes/auth.ts';
 
 const allowedOrigin = process.env.ALLOWED_ORIGIN;
 if (!allowedOrigin) {
@@ -63,6 +64,7 @@ app.use(
 
 app.use(express.json({ limit: '10kb' }));
 app.use(cookieParser());
+app.use('/api/auth', authRouter);
 app.use(express.static('public'));
 
 app.get('/api/health', (_req, res) => {
