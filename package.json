@@ -1,12 +1,13 @@
 {
   "name": "zastita-beleske",
   "version": "1.0.0",
-  "description": "",
+  "description": "Projekat za kolokvijum 2 iz predmeta Zaštita na vebu",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node --env-file=.env src/server.ts",
-    "typecheck": "tsc --noEmit"
+    "start": "node  --env-file=.env src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "dev": "node --watch --env-file=.env src/server.ts"
   },
   "keywords": [],
   "author": "",

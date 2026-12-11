@@ -27,7 +27,7 @@ const refreshCookieOptions: CookieOptions = {
 };
 
 // Lažni heš: poredimo lozinku sa njim kad korisnik ne postoji, da vreme odgovora ne otkriva da li je email registrovan
-const DUMMY_HASH = bcrypt.hashSync('nepostojeca-lozinka', BCRYPT_COST);
+const DUMMY_HASH = await bcrypt.hashSync('nepostojeca-lozinka', BCRYPT_COST);
 
 type UserRow = { id: number; email: string; password_hash: string };
 

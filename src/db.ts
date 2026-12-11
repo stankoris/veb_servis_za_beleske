@@ -1,6 +1,12 @@
 import { DatabaseSync } from 'node:sqlite';
 
-const db = new DatabaseSync('beleske.db');
+const dbPath = process.env.DB_PATH;
+if (!dbPath) {
+  console.error('Kritična greška: Promenljiva DB_PATH nije definisana u .env fajlu.');
+  process.exit(1);
+}
+
+const db = new DatabaseSync(dbPath);
 
 // SQLite ne proverava strane ključeve dok se ne uključe; bez ovoga beleška može da pokazuje na nepostojećeg korisnika
 db.exec('PRAGMA foreign_keys = ON');

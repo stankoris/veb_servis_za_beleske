@@ -40,6 +40,7 @@ app.use(
     referrerPolicy: { policy: 'no-referrer' },
     xContentTypeOptions: true,
     hidePoweredBy: true,
+    crossOriginEmbedderPolicy: { policy: 'require-corp' },
   }),
 );
 
