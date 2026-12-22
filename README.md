@@ -26,12 +26,6 @@ docker compose ps
 
 Kada servis `beleske` prikaže status `Up (healthy)`, aplikaciji pristupamo na adresi [http://127.0.0.1:3000/](http://127.0.0.1:3000/). Aplikacija nastavlja da radi i nakon zatvaranja terminala.
 
-Ako se servis ne pokrene, pregledamo poslednjih 50 redova njegovog dnevnika.
-
-```bash
-docker compose logs --tail=50 beleske
-```
-
 ## 4. Zaustavljanje
 
 Kontejner zaustavljamo sledećom komandom.
