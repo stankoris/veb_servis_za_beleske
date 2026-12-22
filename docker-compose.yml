@@ -1,0 +1,20 @@
+services:
+  beleske:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      PORT: "3000"
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://127.0.0.1:3000}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET nije definisan u .env fajlu}
+    volumes:
+      - beleske-data:/data
+    read_only: true
+    cap_drop:
+      - ALL
+    # security_opt:
+    #   - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  beleske-data:

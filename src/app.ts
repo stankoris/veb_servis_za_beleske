@@ -5,6 +5,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import authRouter from './routes/auth.ts';
 import notesRouter from './routes/notes.ts';
+import path from 'node:path';
 
 const allowedOrigin = process.env.ALLOWED_ORIGIN;
 if (!allowedOrigin) {
@@ -18,10 +19,14 @@ app.disable('x-powered-by');
 // Helmet je prvi middleware da bi sva zaglavlja bila na svakom odgovoru, i na greškama i na 404
 app.use(
   helmet({
-    contentSecurityPolicy: {
+    contentSecurityPolicy: { //Njegova osnovna ideja je uspostavljanje bele liste (allowlist)
+                             // pouzdanih izvora sa kojih pretraživač sme da učita i izvrši resurse.
       useDefaults: false,
       directives: {
-        defaultSrc: ["'self'"],
+        defaultSrc: ["'self'"], //služi kao rezervno (fallback) pravilo za sve tipove resursa za
+                                // koje nije navedena posebna direktiva (slike, fontovi, audio/video zapisi,
+                                // XHR/fetch konekcije).
+                                
         // Skripte samo sa našeg origina: blokira inline skripte i skripte sa tuđih domena (glavna odbrana od XSS-a)
         scriptSrc: ["'self'"],
         scriptSrcAttr: ["'none'"],
@@ -38,7 +43,11 @@ app.use(
     },
     frameguard: { action: 'deny' },
     referrerPolicy: { policy: 'no-referrer' },
-    xContentTypeOptions: true,
+
+    xContentTypeOptions: true, // strogo zabranjuje pretraživaču svako nagađanje — 
+                               // ukoliko je server naveo text/plain, 
+                               // sadržaj se mora tretiratiisključivo kao običan tekst.
+
     hidePoweredBy: true,
     crossOriginEmbedderPolicy: { policy: 'require-corp' },
   }),
@@ -68,7 +77,7 @@ app.use(express.json({ limit: '10kb' }));
 app.use(cookieParser());
 app.use('/api/auth', authRouter);
 app.use('/api/notes', notesRouter);
-app.use(express.static('public'));
+app.use(express.static(path.join(import.meta.dirname, '..', 'public')));
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });
