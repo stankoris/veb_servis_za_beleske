@@ -9,8 +9,11 @@ Za lokalno pokretanje aplikacije koristimo Docker i Docker Compose. Nakon preuzi
 U korenskom direktorijumu kreiramo fajl `.env` sa sledećim promenljivama okruženja.
 
 ```dotenv
-JWT_SECRET=OVDE_UNETI_GENERISANU_VREDNOST
+PORT=3000
+HOST=127.0.0.1
 ALLOWED_ORIGIN=http://127.0.0.1:3000
+JWT_SECRET=OVDE_UNETI_GENERISANU_VREDNOST
+DB_PATH=beleske.db
 ```
 
 Za `JWT_SECRET` koristimo novu nasumičnu vrednost. Možemo je generisati komandom `openssl rand -hex 32` i uneti umesto prikazane vrednosti `OVDE_UNETI_GENERISANU_VREDNOST`. Fajl `.env` čuvamo lokalno, van Git repozitorijuma.
