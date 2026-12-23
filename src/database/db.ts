@@ -8,7 +8,6 @@ if (!dbPath) {
 
 const db = new DatabaseSync(dbPath);
 
-// SQLite ne proverava strane ključeve dok se ne uključe; bez ovoga beleška može da pokazuje na nepostojećeg korisnika
 db.exec('PRAGMA foreign_keys = ON');
 
 db.exec(`

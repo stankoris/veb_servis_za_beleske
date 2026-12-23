@@ -1,16 +1,16 @@
 import { Router } from 'express';
 import type { CookieOptions, Request, Response } from 'express';
 import bcrypt from 'bcrypt';
-import db from '../db.ts';
-import { handleValidation, loginRules, registerRules } from '../validation.ts';
-import { requireAuth } from '../requireAuth.ts';
-import { loginLimiter } from '../rateLimit.ts';
+import db from '../database/db.ts';
+import { handleValidation, loginRules, registerRules } from '../middleware/validation.ts';
+import { requireAuth } from '../middleware/requireAuth.ts';
+import { loginLimiter } from '../middleware/rateLimit.ts';
 import {
   REFRESH_TOKEN_TTL_MS,
   createAccessToken,
   generateRefreshToken,
   hashToken,
-} from '../tokens.ts';
+} from '../utils/tokens.ts';
 
 const BCRYPT_COST = 12;
 const REFRESH_COOKIE = 'refresh_token';

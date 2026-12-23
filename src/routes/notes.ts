@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import type { NextFunction, Request, Response } from 'express';
-import db from '../db.ts';
-import { requireAuth } from '../requireAuth.ts';
-import { handleValidation, noteIdRule, noteRules } from '../validation.ts';
-import { escapeHtml } from '../html.ts';
+import db from '../database/db.ts';
+import { requireAuth } from '../middleware/requireAuth.ts';
+import { handleValidation, noteIdRule, noteRules } from '../middleware/validation.ts';
+import { escapeHtml } from '../utils/html.ts';
 
 type NoteRow = {
   id: number;

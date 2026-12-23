@@ -19,14 +19,10 @@ app.disable('x-powered-by');
 // Helmet je prvi middleware da bi sva zaglavlja bila na svakom odgovoru, i na greškama i na 404
 app.use(
   helmet({
-    contentSecurityPolicy: { //Njegova osnovna ideja je uspostavljanje bele liste (allowlist)
-                             // pouzdanih izvora sa kojih pretraživač sme da učita i izvrši resurse.
+    contentSecurityPolicy: {
       useDefaults: false,
       directives: {
-        defaultSrc: ["'self'"], //služi kao rezervno (fallback) pravilo za sve tipove resursa za
-                                // koje nije navedena posebna direktiva (slike, fontovi, audio/video zapisi,
-                                // XHR/fetch konekcije).
-                                
+        defaultSrc: ["'self'"],
         // Skripte samo sa našeg origina: blokira inline skripte i skripte sa tuđih domena (glavna odbrana od XSS-a)
         scriptSrc: ["'self'"],
         scriptSrcAttr: ["'none'"],
@@ -43,11 +39,8 @@ app.use(
     },
     frameguard: { action: 'deny' },
     referrerPolicy: { policy: 'no-referrer' },
-
-    xContentTypeOptions: true, // strogo zabranjuje pretraživaču svako nagađanje — 
-                               // ukoliko je server naveo text/plain, 
-                               // sadržaj se mora tretiratiisključivo kao običan tekst.
-
+    // nosniff: pretraživač ne sme da nagađa tip sadržaja (sprečava MIME sniffing)
+    xContentTypeOptions: true,
     hidePoweredBy: true,
     crossOriginEmbedderPolicy: { policy: 'require-corp' },
   }),
