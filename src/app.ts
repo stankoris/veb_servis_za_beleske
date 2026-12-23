@@ -22,19 +22,17 @@ app.use(
     contentSecurityPolicy: {
       useDefaults: false,
       directives: {
-        defaultSrc: ["'self'"],
-        // Skripte samo sa našeg origina: blokira inline skripte i skripte sa tuđih domena (glavna odbrana od XSS-a)
-        scriptSrc: ["'self'"],
-        scriptSrcAttr: ["'none'"],
+        defaultSrc: ["'self'"], // Podrazumevano dozvoljavamo resurse sa istog origina.
+        scriptSrc: ["'self'"], // Dozvoljavamo skripte sa istog origina i blokiramo inline skripte. (dodatni sloj zaštite od XSS-a)
+        scriptSrcAttr: ["'none'"], // Blokiramo JavaScript u HTML atributima događaja.
         styleSrc: ["'self'"],
         imgSrc: ["'self'"],
         connectSrc: ["'self'"],
         fontSrc: ["'self'"],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
-        formAction: ["'self'"],
-        // Zabranjuje da neka druga stranica ugradi našu u okvir (clickjacking)
-        frameAncestors: ["'none'"],
+        formAction: ["'self'"], // Dozvoljavamo slanje HTML formi samo na isti origin.
+        frameAncestors: ["'none'"], // Zabranjujemo ugradnju stranice u okvir radi zaštite od clickjackinga.
       },
     },
     frameguard: { action: 'deny' },
