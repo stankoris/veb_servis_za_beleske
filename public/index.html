@@ -22,6 +22,8 @@
             <input type="password" name="password" required autocomplete="current-password">
           </label>
           <button type="submit">Prijavi se</button>
+          <p>Nemate nalog? <a href="#register-form">Registrujte se</a></p>
+          
         </form>
 
         <form id="register-form" method="post" action="/api/auth/register">
@@ -33,6 +35,7 @@
             <input type="password" name="password" required minlength="8" autocomplete="new-password">
           </label>
           <button type="submit">Napravi nalog</button>
+          <p>Već imate nalog? <a href="#login-form">Prijavite se</a></p>
         </form>
       </div>
     </section>
