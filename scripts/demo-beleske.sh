@@ -103,6 +103,7 @@ done
 
 step '6. Provera lozinke'
 register test@example.com test123456
+
 echo '1) Prefiks heša u bazi (samo prvih 7 karaktera):'
 docker compose exec -T beleske node -e 'const {DatabaseSync}=require("node:sqlite");console.table(new DatabaseSync("/data/beleske.db",{readOnly:true}).prepare("SELECT id, email, substr(password_hash,1,7) AS pocetak FROM users ORDER BY id DESC LIMIT 3").all())'
 echo; echo '2) Pogrešna lozinka:'
@@ -130,8 +131,6 @@ for method in GET PUT DELETE; do
 done
 echo; echo 'Ana proverava svoju belešku (nepromenjena):'
 req -sS -w '\n  -> %{http_code}\n' "$BASE/notes/$ID" -H "Authorization: Bearer $ANA"
-# Samo beleška koju je napravilo ovo pokretanje.
-req -fsS -o /dev/null -X DELETE "$BASE/notes/$ID" -H "Authorization: Bearer $ANA"
 
 step '10. Ograničenje broja pokušaja prijave'
 echo '1) Sedam neuspešnih pokušaja prijave:'
@@ -147,6 +146,6 @@ step '11. Automatske provere (Slika 11)'
 echo '1) Status kontejnera:'
 docker compose ps
 echo; echo '2) Automatske provere:'
-BASE="${BASE%/api}" ORIGIN="${BASE%/api}" npm run provera 2>&1 | grep -E '^(==|FAIL|Prošlo)'
+BASE="${BASE%/api}" ORIGIN="${BASE%/api}" npm run provera 2>&1 | grep -E '^(==|FAIL|Prošlo)' || true
 # Tiho ukloni blokadu prijave koju ostave automatske provere.
 restart_local
